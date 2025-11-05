@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirgisisch Alphabet Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .quiz-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .question {
+            font-size: 48px;
+            text-align: center;
+            margin: 30px 0;
+            font-weight: bold;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        button {
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        button b {
+            color: #2196F3;
+        }
+        button:hover {
+            background: #f0f0f0;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .correct {
+            background: #4CAF50 !important;
+            color: white;
+            border-color: #4CAF50 !important;
+        }
+        .wrong {
+            background: #f44336 !important;
+            color: white;
+            border-color: #f44336 !important;
+        }
+        .score {
+            text-align: center;
+            font-size: 20px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .next-btn {
+            margin-top: 20px;
+            background: #2196F3;
+            color: white;
+            border-color: #2196F3;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="score">Richtig: <span id="correct">0</span> | Falsch: <span id="wrong">0</span></div>
+        <div class="question" id="question"></div>
+        <div class="options" id="options"></div>
+        <button class="next-btn" id="nextBtn" style="display:none; width:100%;">Nächste Frage</button>
+    </div>
+
+    <script>
+        const alphabet = [
+            {letter: "А а", sound: "***A***pfel"},
+            {letter: "Б б", sound: "***B***all"},
+            {letter: "В в", sound: "***W***asser"},
+            {letter: "Г г", sound: "***G***ans"},
+            {letter: "Д д", sound: "***D***ach"},
+            {letter: "Е е", sound: "***Je***tzt / ***Be***tt"},
+            {letter: "Ё ё", sound: "***Jo***ga"},
+            {letter: "Ж ж", sound: "***J***ournal"},
+            {letter: "З з", sound: "***S***onne"},
+            {letter: "И и", sound: "***I***gel"},
+            {letter: "Й й", sound: "***J***a"},
+            {letter: "К к", sound: "***K***atze"},
+            {letter: "Л л", sound: "***L***ampe"},
+            {letter: "М м", sound: "***M***aus"},
+            {letter: "Н н", sound: "***N***ase"},
+            {letter: "Ң ң", sound: "Si***ng***en"},
+            {letter: "О о", sound: "***O***fen"},
+            {letter: "Ө ө", sound: "K***ö***nig"},
+            {letter: "П п", sound: "***P***apier"},
+            {letter: "Р р", sound: "Gerolltes ***R***"},
+            {letter: "С с", sound: "Fa***ss***"},
+            {letter: "Т т", sound: "***T***ee"},
+            {letter: "У у", sound: "***U***hu"},
+            {letter: "Ү ү", sound: "M***ü***nze"},
+            {letter: "Ф ф", sound: "***F***uchs"},
+            {letter: "Х х", sound: "Ba***ch***"},
+            {letter: "Ц ц", sound: "***Z***eit"},
+            {letter: "Ч ч", sound: "Deu***tsch***"},
+            {letter: "Ш ш", sound: "***Sch***ule"},
+            {letter: "Щ щ", sound: "***Sch***sch"},
+            {letter: "Ы ы", sound: "G***i***ft"},
+            {letter: "Э э", sound: "***E***lefant"},
+            {letter: "Ю ю", sound: "***Ju***do"},
+            {letter: "Я я", sound: "***Ja***cke"}
+        ];
+
+        let correct = 0, wrong = 0, current;
+
+        function shuffle(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        function nextQuestion() {
+            document.getElementById('nextBtn').style.display = 'none';
+            current = alphabet[Math.floor(Math.random() * alphabet.length)];
+            document.getElementById('question').textContent = current.letter;
+            
+            let options = [current];
+            while (options.length < 4) {
+                let opt = alphabet[Math.floor(Math.random() * alphabet.length)];
+                if (!options.includes(opt)) options.push(opt);
+            }
+            options = shuffle(options);
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                const match = opt.sound.match(/\*\*\*([^\*]+)\*\*\*/);
+                const letter = match ? match[1] : opt.sound;
+                const word = opt.sound.replace(/\*\*\*/g, '');
+                btn.innerHTML = `<b>${letter}</b> (${word})`;
+                btn.onclick = () => checkAnswer(btn, opt === current);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(btn, isCorrect) {
+            document.querySelectorAll('#options button').forEach(b => b.disabled = true);
+            btn.classList.add(isCorrect ? 'correct' : 'wrong');
+            
+            if (isCorrect) {
+                correct++;
+                document.getElementById('correct').textContent = correct;
+            } else {
+                wrong++;
+                document.getElementById('wrong').textContent = wrong;
+                document.querySelectorAll('#options button').forEach(b => {
+                    const match = current.sound.match(/\*\*\*([^\*]+)\*\*\*/);
+                    const letter = match ? match[1] : current.sound;
+                    const word = current.sound.replace(/\*\*\*/g, '');
+                    if (b.innerHTML === `<b>${letter}</b> (${word})`) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+            
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+
+        document.getElementById('nextBtn').onclick = nextQuestion;
+        nextQuestion();
+    </script>
+</body>
+</html>
